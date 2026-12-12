@@ -1,69 +1,48 @@
-import Image from "next/image";
+import Link from "next/link";
+
+const confetti = [
+  "left-[6%] top-[12%] size-5 rotate-12 bg-[#FFD60A]",
+  "left-[82%] top-[9%] size-7 -rotate-12 rounded-full bg-[#00F5D4]",
+  "left-[14%] top-[78%] size-6 rotate-45 bg-[#FF006E]",
+  "left-[88%] top-[70%] size-5 rounded-full bg-[#FFD60A]",
+  "left-[48%] top-[6%] size-4 rotate-45 bg-white/80",
+  "left-[70%] top-[88%] size-6 -rotate-6 bg-[#00F5D4]",
+  "left-[30%] top-[92%] size-4 rounded-full bg-white/70",
+];
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <main className="relative flex flex-1 flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-[#7B2CBF] via-[#C9184A] to-[#FF6D00] px-6 py-16 font-sans text-white">
+      {/* Party confetti in the background. */}
+      {confetti.map((c) => (
+        <span
+          key={c}
+          aria-hidden
+          className={`pointer-events-none absolute animate-bounce rounded-sm opacity-90 [animation-duration:2.6s] ${c}`}
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      ))}
+
+      <div className="relative flex max-w-4xl flex-col items-center text-center">
+        <p className="rounded-full bg-black/25 px-4 py-1.5 text-sm font-bold uppercase tracking-[0.2em] text-[#FFD60A] sm:text-base">
+          End-of-year owambe
+        </p>
+
+        <h1 className="mt-6 text-[clamp(3.5rem,15vw,9rem)] font-black uppercase leading-[0.85] tracking-tight drop-shadow-[0_6px_0_rgba(0,0,0,0.25)]">
+          Owambe
+          <span className="block text-[#FFD60A]">Polls</span>
+        </h1>
+
+        <p className="mt-8 max-w-xl text-xl font-semibold leading-snug sm:text-3xl">
+          Make a poll. Show the QR code. Watch the votes roll in.
+        </p>
+
+        <Link
+          href="/dashboard"
+          className="mt-10 inline-flex h-16 w-full max-w-xs items-center justify-center rounded-full bg-[#FFD60A] px-10 text-xl font-black uppercase tracking-wide text-[#3C096C] shadow-[0_8px_0_#3C096C] transition-transform hover:-translate-y-0.5 active:translate-y-1 active:shadow-[0_3px_0_#3C096C] sm:h-20 sm:max-w-sm sm:text-2xl"
+        >
+          Start a poll
+        </Link>
+      </div>
+    </main>
   );
 }
