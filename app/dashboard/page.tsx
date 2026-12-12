@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { logOut } from "../actions";
 import { CopyButton } from "./copy-button";
 import { NewPollForm } from "./new-poll-form";
+import { ToggleButton } from "./toggle-button";
 
 export default function DashboardPage() {
   return (
@@ -136,6 +137,7 @@ async function MyPolls() {
               >
                 Present
               </Link>
+              <ToggleButton pollId={poll.id} isOpen={poll.is_open} />
             </div>
           </li>
         );

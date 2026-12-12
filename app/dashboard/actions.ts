@@ -83,3 +83,32 @@ export async function createPoll(
   revalidatePath("/dashboard");
   return { ok: true, message: "Poll created" };
 }
+
+export type ToggleResult = { ok: boolean; message: string };
+
+// Close or reopen a poll. No owner check here on purpose: row-level security
+// only lets a host update their own polls, so anyone else's update changes 0 rows.
+export async function setPollOpen(
+  pollId: number,
+  isOpen: boolean,
+): Promise<ToggleResult> {
+  // Never trust input, even from our own buttons.
+  if (!Number.isSafeInteger(pollId) || pollId <= 0 || typeof isOpen !== "boolean") {
+    return { ok: false, message: "That poll doesn't exist, or it isn't yours." };
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("polls")
+    .update({ is_open: isOpen })
+    .eq("id", pollId)
+    .select("id");
+
+  if (error) return { ok: false, message: `Couldn't update the poll: ${error.message}` };
+  if (!data || data.length === 0) {
+    return { ok: false, message: "That poll doesn't exist, or it isn't yours." };
+  }
+
+  revalidatePath("/dashboard");
+  return { ok: true, message: isOpen ? "Poll reopened" : "Voting closed" };
+}
