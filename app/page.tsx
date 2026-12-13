@@ -1,31 +1,26 @@
 import Link from "next/link";
-import {
-  ArrowRight,
-  BadgeCheck,
-  Lock,
-  MonitorPlay,
-  QrCode as QrIcon,
-  Radio,
-  Smartphone,
-  SquarePen,
-  Webhook,
-} from "lucide-react";
+import { ArrowDown, ArrowRight, BadgeCheck, Lock, Smartphone, Webhook } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { ResultBars, type Result } from "@/components/ResultBars";
-import { LiveDot } from "@/components/live-dot";
-import { QrCode } from "@/components/QrCode";
+import { TryPoll } from "@/components/try-poll";
 
-const SAMPLE: Result[] = [
-  { option_id: 1, label: "Nigerian", position: 0, votes: 31 },
-  { option_id: 2, label: "Ghanaian", position: 1, votes: 14 },
-  { option_id: 3, label: "Mama Put", position: 2, votes: 9 },
-];
-
-const STEPS = [
-  { icon: SquarePen, title: "Make a poll", body: "A question and two to six options. Takes under a minute." },
-  { icon: QrIcon, title: "Show the QR code", body: "Put the Present screen on the projector. Guests scan it." },
-  { icon: Radio, title: "Watch it move", body: "Bars move as votes land. Close it when the argument is settled." },
+// The evening, as an owambe programme card.
+const PROGRAMME = [
+  {
+    when: "Before the party",
+    what: "Write the question",
+    body: "Two to six options. Or tap a quick start: jollof, the DJ, next year's aso-ebi.",
+  },
+  {
+    when: "When the MC calls it",
+    what: "Put the QR on the big screen",
+    body: "Guests scan with their phones and tap once. No app, no sign-up, no wahala.",
+  },
+  {
+    when: "Before the small chops run out",
+    what: "Close voting, crown the winner",
+    body: "The screen names the winner. Hide the bars first if you want a drumroll.",
+  },
 ];
 
 const PROMISES = [
@@ -35,98 +30,99 @@ const PROMISES = [
   { icon: Webhook, title: "Results as data", body: "Every poll has a JSON link for bots, plus a CSV download." },
 ];
 
+const ARGUMENTS = [
+  "Whose jollof wins?",
+  "Who gets the last piece of meat?",
+  "Aso-ebi: emerald or wine?",
+  "Afrobeats or Amapiano next?",
+  "Small chops or suya?",
+  "Which uncle gives the longest speech?",
+  "Where do we go in December?",
+  "Is it too early for Christmas songs?",
+];
+
 export default function Home() {
   return (
     <>
       <SiteHeader />
       <main className="flex-1">
-        {/* Hero */}
-        <section className="adire relative overflow-hidden border-b border-line">
-          <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:py-24">
-            <div className="anim-rise">
-              <p className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/80 px-3 py-1 text-sm font-semibold text-ink-soft">
-                <span className="size-1.5 rounded-full bg-gold-bright" aria-hidden />
-                Live polls for owambes, meetings and the family WhatsApp group
+        {/* Hero: a statement, then a poll you can actually tap. */}
+        <section className="adire border-b border-line">
+          <div className="mx-auto max-w-5xl px-4 pb-16 pt-14 sm:px-6 sm:pt-20 lg:pb-24">
+            <div className="anim-rise text-center">
+              <p className="text-sm font-semibold text-ink-faint">
+                <span className="font-serif text-base font-semibold text-ink">dìbò</span>
+                <span className="mx-2 text-line-strong">/</span>
+                <span className="italic">dee-boh</span>
+                <span className="mx-2 text-line-strong">/</span>
+                Yoruba, &ldquo;to vote&rdquo;
               </p>
-              <h1 className="display mt-6 text-[clamp(2.75rem,7vw,5rem)] font-semibold leading-[1.02] text-ink">
-                Settle it with a <em className="font-medium text-indigo">vote</em>.
+              <h1 className="display mx-auto mt-6 max-w-4xl text-[clamp(2.6rem,7.5vw,5.6rem)] font-semibold leading-[1]">
+                Every owambe has an argument.{" "}
+                <em className="font-medium text-indigo">Settle it with a vote.</em>
               </h1>
-              <p className="mt-5 max-w-xl text-lg leading-8 text-ink-soft">
-                Whose jollof is best, what the DJ plays next, what colour to wear. Make a poll, put the QR
-                code on the big screen, and let the room decide while everyone watches.
+              <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-ink-soft">
+                Put one question on the big screen. The whole hall votes from their phones, and everyone watches the
+                answer arrive.
               </p>
-              <div className="mt-8 flex flex-wrap items-center gap-3">
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
                 <Link
                   href="/dashboard"
                   className="group inline-flex h-13 items-center gap-2 rounded-2xl bg-indigo px-6 text-base font-bold text-on-indigo shadow-[var(--shadow-md)] transition-colors hover:bg-indigo-hover"
                 >
-                  Start a poll
+                  Host a poll
                   <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
                 </Link>
                 <a
-                  href="#how"
-                  className="inline-flex h-13 items-center rounded-2xl border border-line-strong px-5 text-base font-semibold text-ink transition-colors hover:bg-sunken"
+                  href="#try"
+                  className="inline-flex items-center gap-1.5 text-base font-bold text-ink underline decoration-line-strong decoration-2 underline-offset-[6px] transition-colors hover:decoration-indigo"
                 >
-                  How it works
+                  Or try one right here
+                  <ArrowDown className="size-4" aria-hidden />
                 </a>
               </div>
             </div>
 
-            {/* A still of the Present screen, so people see what they're making. */}
-            <div className="anim-rise relative [animation-delay:120ms]" aria-hidden>
-              <div className="stage adire relative rotate-[1.25deg] rounded-[28px] border border-line bg-paper p-6 text-ink shadow-[var(--shadow-lg)] sm:p-8 sm:pb-24">
-                <div className="flex items-center justify-between">
-                  <LiveDot />
-                  <span className="text-sm font-semibold text-ink-faint">54 votes</span>
-                </div>
-                <p className="display mt-4 text-3xl font-semibold leading-tight sm:text-4xl">Whose jollof wins?</p>
-                <div className="mt-6">
-                  <ResultBars results={SAMPLE} />
-                </div>
-              </div>
-              <div className="absolute -bottom-16 -left-5 hidden w-32 rotate-[-4deg] rounded-2xl border border-line bg-surface p-2.5 shadow-[var(--shadow-lg)] sm:block">
-                <div className="overflow-hidden rounded-lg bg-white p-1.5">
-                  <QrCode value="dìbò: scan the QR code on the big screen to vote" />
-                </div>
-                <p className="mt-1.5 text-center text-xs font-bold text-ink-soft">Scan to vote</p>
-              </div>
+            <div id="try" className="anim-rise mt-14 scroll-mt-24 [animation-delay:120ms]">
+              <TryPoll />
             </div>
           </div>
         </section>
 
-        {/* How it works */}
-        <section id="how" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-20 sm:px-6">
-          <p className="text-sm font-bold uppercase tracking-[0.16em] text-clay">How it works</p>
-          <h2 className="display mt-3 max-w-2xl text-4xl font-semibold leading-tight sm:text-5xl">
-            Three steps, one big screen.
-          </h2>
-          <ol className="mt-12 grid gap-6 md:grid-cols-3">
-            {STEPS.map(({ icon: Icon, title, body }, i) => (
-              <li key={title} className="relative rounded-3xl border border-line bg-surface p-7 shadow-[var(--shadow-sm)]">
-                <span className="display absolute right-6 top-4 text-6xl font-semibold text-line" aria-hidden>
-                  {i + 1}
-                </span>
-                <span className="grid size-12 place-items-center rounded-2xl bg-indigo-soft text-indigo">
-                  <Icon className="size-6" aria-hidden />
-                </span>
-                <h3 className="mt-6 text-xl font-bold">{title}</h3>
-                <p className="mt-2 leading-7 text-ink-soft">{body}</p>
-              </li>
-            ))}
-          </ol>
+        {/* Order of events, printed like the programme card at a party. */}
+        <section className="mx-auto max-w-3xl px-4 py-20 sm:px-6">
+          <div className="relative rounded-[32px] border-4 border-double border-line-strong bg-surface px-6 py-10 sm:px-12 sm:py-14">
+            <p className="text-center text-xs font-bold uppercase tracking-[0.3em] text-gold">The programme</p>
+            <h2 className="display mt-3 text-center text-4xl font-semibold sm:text-5xl">Order of events</h2>
+            <span className="mx-auto mt-5 block h-px w-16 bg-gold-bright" aria-hidden />
+            <ol className="mt-10 space-y-9">
+              {PROGRAMME.map(({ when, what, body }, i) => (
+                <li key={what} className="grid grid-cols-[auto_1fr] gap-x-5">
+                  <span className="display row-span-2 w-12 text-right text-4xl font-semibold leading-none text-line-strong sm:w-14">
+                    {["i", "ii", "iii"][i]}.
+                  </span>
+                  <p className="flex flex-wrap items-baseline gap-x-3">
+                    <span className="text-xl font-bold">{what}</span>
+                    <span className="text-sm font-semibold italic text-clay">{when}</span>
+                  </p>
+                  <p className="mt-1 leading-7 text-ink-soft">{body}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
         </section>
 
-        {/* Promises */}
+        {/* Fair by design */}
         <section className="border-y border-line bg-surface">
           <div className="mx-auto grid max-w-6xl gap-10 px-4 py-20 sm:px-6 lg:grid-cols-[0.8fr_1.2fr]">
             <div>
               <p className="text-sm font-bold uppercase tracking-[0.16em] text-clay">Fair by design</p>
               <h2 className="display mt-3 text-4xl font-semibold leading-tight sm:text-5xl">
-                The database keeps the rules.
+                No uncle votes twice.
               </h2>
               <p className="mt-4 max-w-md leading-7 text-ink-soft">
-                No uncle can vote twice and no cousin can sneak in a late vote. The rules live in Postgres,
-                not in the page, so they hold even when someone gets clever.
+                The rules live in the database, not in the page, so they hold even when someone gets clever with a
+                page they left open.
               </p>
             </div>
             <ul className="grid gap-4 sm:grid-cols-2">
@@ -141,19 +137,31 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Closing call */}
-        <section className="mx-auto max-w-6xl px-4 py-20 text-center sm:px-6">
-          <MonitorPlay className="mx-auto size-10 text-indigo" aria-hidden />
-          <h2 className="display mx-auto mt-5 max-w-2xl text-4xl font-semibold leading-tight sm:text-5xl">
-            Your next argument deserves a scoreboard.
-          </h2>
-          <Link
-            href="/dashboard"
-            className="mt-8 inline-flex h-13 items-center gap-2 rounded-2xl bg-indigo px-7 text-base font-bold text-on-indigo shadow-[var(--shadow-md)] transition-colors hover:bg-indigo-hover"
-          >
-            Start a poll
-            <ArrowRight className="size-4" aria-hidden />
-          </Link>
+        {/* Arguments worth settling: a slow ticker, then the way in. */}
+        <section className="py-20">
+          <p className="px-4 text-center text-sm font-bold uppercase tracking-[0.16em] text-clay">Arguments worth settling</p>
+          <div className="marquee mt-8 overflow-hidden" aria-hidden>
+            <div className="marquee-track flex w-max gap-3">
+              {[...ARGUMENTS, ...ARGUMENTS].map((q, i) => (
+                <span
+                  key={i}
+                  className={`display whitespace-nowrap rounded-full ${i >= ARGUMENTS.length ? "marquee-dup" : ""} border border-line bg-surface px-5 py-2.5 text-xl font-medium text-ink-soft`}
+                >
+                  {q}
+                </span>
+              ))}
+            </div>
+          </div>
+          <div className="mt-10 flex flex-col items-center gap-3 px-4 text-center">
+            <p className="display text-3xl font-semibold sm:text-4xl">Got one of your own?</p>
+            <Link
+              href="/dashboard"
+              className="group mt-2 inline-flex h-13 items-center gap-2 rounded-2xl bg-indigo px-6 text-base font-bold text-on-indigo shadow-[var(--shadow-md)] transition-colors hover:bg-indigo-hover"
+            >
+              Host a poll
+              <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
+            </Link>
+          </div>
         </section>
       </main>
       <SiteFooter />
