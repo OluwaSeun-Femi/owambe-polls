@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 export type PollState = {
   ok: boolean;
   message: string;
+  code?: string; // the new poll's code, on success
   // What was typed, so a mistake doesn't wipe the form.
   values?: { question: string; options: string[] };
 } | null;
@@ -81,7 +82,7 @@ export async function createPoll(
   }
 
   revalidatePath("/dashboard");
-  return { ok: true, message: "Poll created" };
+  return { ok: true, message: "Poll created", code: poll.code };
 }
 
 export type ToggleResult = { ok: boolean; message: string };
@@ -111,4 +112,23 @@ export async function setPollOpen(
 
   revalidatePath("/dashboard");
   return { ok: true, message: isOpen ? "Poll reopened" : "Voting closed" };
+}
+
+// Delete a poll; its options and votes go with it (on delete cascade).
+// Again no owner check here: row-level security only lets a host delete their own.
+export async function deletePoll(pollId: number): Promise<ToggleResult> {
+  if (!Number.isSafeInteger(pollId) || pollId <= 0) {
+    return { ok: false, message: "That poll doesn't exist, or it isn't yours." };
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("polls").delete().eq("id", pollId).select("id");
+
+  if (error) return { ok: false, message: `Couldn't delete the poll: ${error.message}` };
+  if (!data || data.length === 0) {
+    return { ok: false, message: "That poll doesn't exist, or it isn't yours." };
+  }
+
+  revalidatePath("/dashboard");
+  return { ok: true, message: "Poll deleted" };
 }

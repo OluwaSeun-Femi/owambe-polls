@@ -3,29 +3,15 @@
 import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { ResultBars, type Result } from "./ResultBars";
-import { LockIcon, UsersIcon } from "./icons";
 
-// Results that move on their own: Supabase Realtime tells us when a vote lands,
-// and we re-read every 5 seconds as a backup.
-export function LiveResults({
-  pollId,
-  initialResults,
-  initialOpen = true,
-  mine,
-  big = false,
-  showTotal = false,
-  showClosed = false,
-}: {
-  pollId: number;
-  initialResults: Result[];
-  initialOpen?: boolean;
-  mine?: number | null;
-  big?: boolean; // projector size
-  showTotal?: boolean; // the big total, for the Present screen
-  showClosed?: boolean; // a live "Voting closed" banner, for the Present screen
-}) {
+/**
+ * Results that move on their own: Supabase Realtime tells us when a vote lands,
+ * and we re-read every 5 seconds as a backup. `pulse` goes up by one per new vote.
+ */
+export function useLiveResults(pollId: number, initialResults: Result[], initialOpen = true) {
   const [results, setResults] = useState(initialResults);
   const [isOpen, setIsOpen] = useState(initialOpen);
+  const [pulse, setPulse] = useState(0);
 
   // If the parent hands us fresh results (e.g. right after voting), use them.
   const [prevInitial, setPrevInitial] = useState(initialResults);
@@ -61,6 +47,7 @@ export function LiveResults({
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "votes", filter: `poll_id=eq.${pollId}` },
         () => {
+          setPulse((p) => p + 1);
           reload();
         },
       )
@@ -75,23 +62,19 @@ export function LiveResults({
   }, [pollId]);
 
   const total = results.reduce((sum, r) => sum + r.votes, 0);
+  return { results, isOpen, total, pulse };
+}
 
-  return (
-    <div>
-      {showClosed && !isOpen && (
-        <p className="mb-6 flex items-center justify-center gap-3 rounded-3xl bg-black/40 px-6 py-5 text-center text-4xl font-black uppercase tracking-wide sm:text-6xl">
-          <LockIcon size={52} className="shrink-0 text-[#FFD60A]" />
-          Voting closed
-        </p>
-      )}
-      {showTotal && (
-        <p className="mb-6 flex items-center gap-3 text-3xl font-black sm:text-5xl">
-          <UsersIcon size={48} className="shrink-0 text-[#FFD60A]" />
-          <span className="tabular-nums">{total}</span>
-          {total === 1 ? "vote" : "votes"}
-        </p>
-      )}
-      <ResultBars results={results} mine={mine} big={big} />
-    </div>
-  );
+/** The live bars on the vote page. */
+export function LiveResults({
+  pollId,
+  initialResults,
+  mine,
+}: {
+  pollId: number;
+  initialResults: Result[];
+  mine?: number | null;
+}) {
+  const { results } = useLiveResults(pollId, initialResults);
+  return <ResultBars results={results} mine={mine} />;
 }

@@ -1,48 +1,162 @@
 import Link from "next/link";
+import {
+  ArrowRight,
+  BadgeCheck,
+  Lock,
+  MonitorPlay,
+  QrCode as QrIcon,
+  Radio,
+  Smartphone,
+  SquarePen,
+  Webhook,
+} from "lucide-react";
+import { SiteHeader } from "@/components/site-header";
+import { SiteFooter } from "@/components/site-footer";
+import { ResultBars, type Result } from "@/components/ResultBars";
+import { LiveDot } from "@/components/live-dot";
+import { QrCode } from "@/components/QrCode";
 
-const confetti = [
-  "left-[6%] top-[12%] size-5 rotate-12 bg-[#FFD60A]",
-  "left-[82%] top-[9%] size-7 -rotate-12 rounded-full bg-[#00F5D4]",
-  "left-[14%] top-[78%] size-6 rotate-45 bg-[#FF006E]",
-  "left-[88%] top-[70%] size-5 rounded-full bg-[#FFD60A]",
-  "left-[48%] top-[6%] size-4 rotate-45 bg-white/80",
-  "left-[70%] top-[88%] size-6 -rotate-6 bg-[#00F5D4]",
-  "left-[30%] top-[92%] size-4 rounded-full bg-white/70",
+const SAMPLE: Result[] = [
+  { option_id: 1, label: "Nigerian", position: 0, votes: 31 },
+  { option_id: 2, label: "Ghanaian", position: 1, votes: 14 },
+  { option_id: 3, label: "Mama Put", position: 2, votes: 9 },
+];
+
+const STEPS = [
+  { icon: SquarePen, title: "Make a poll", body: "A question and two to six options. Takes under a minute." },
+  { icon: QrIcon, title: "Show the QR code", body: "Put the Present screen on the projector. Guests scan it." },
+  { icon: Radio, title: "Watch it move", body: "Bars move as votes land. Close it when the argument is settled." },
+];
+
+const PROMISES = [
+  { icon: Smartphone, title: "No sign-up for guests", body: "Scan, tap, done. Only the host has an account." },
+  { icon: BadgeCheck, title: "One vote per phone", body: "The database refuses a second vote, not just the website." },
+  { icon: Lock, title: "Closed means closed", body: "Even a page left open on a phone can't sneak a vote in." },
+  { icon: Webhook, title: "Results as data", body: "Every poll has a JSON link for bots, plus a CSV download." },
 ];
 
 export default function Home() {
   return (
-    <main className="relative flex flex-1 flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-[#7B2CBF] via-[#C9184A] to-[#FF6D00] px-6 py-16 font-sans text-white">
-      {/* Party confetti in the background. */}
-      {confetti.map((c) => (
-        <span
-          key={c}
-          aria-hidden
-          className={`pointer-events-none absolute animate-bounce rounded-sm opacity-90 [animation-duration:2.6s] ${c}`}
-        />
-      ))}
+    <>
+      <SiteHeader />
+      <main className="flex-1">
+        {/* Hero */}
+        <section className="adire relative overflow-hidden border-b border-line">
+          <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:py-24">
+            <div className="anim-rise">
+              <p className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/80 px-3 py-1 text-sm font-semibold text-ink-soft">
+                <span className="size-1.5 rounded-full bg-gold-bright" aria-hidden />
+                Live polls for owambes, meetings and the family WhatsApp group
+              </p>
+              <h1 className="display mt-6 text-[clamp(2.75rem,7vw,5rem)] font-semibold leading-[1.02] text-ink">
+                Settle it with a <em className="font-medium text-indigo">vote</em>.
+              </h1>
+              <p className="mt-5 max-w-xl text-lg leading-8 text-ink-soft">
+                Whose jollof is best, what the DJ plays next, what colour to wear. Make a poll, put the QR
+                code on the big screen, and let the room decide while everyone watches.
+              </p>
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <Link
+                  href="/dashboard"
+                  className="group inline-flex h-13 items-center gap-2 rounded-2xl bg-indigo px-6 text-base font-bold text-on-indigo shadow-[var(--shadow-md)] transition-colors hover:bg-indigo-hover"
+                >
+                  Start a poll
+                  <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
+                </Link>
+                <a
+                  href="#how"
+                  className="inline-flex h-13 items-center rounded-2xl border border-line-strong px-5 text-base font-semibold text-ink transition-colors hover:bg-sunken"
+                >
+                  How it works
+                </a>
+              </div>
+            </div>
 
-      <div className="relative flex max-w-4xl flex-col items-center text-center">
-        <p className="rounded-full bg-black/25 px-4 py-1.5 text-sm font-bold uppercase tracking-[0.2em] text-[#FFD60A] sm:text-base">
-          End-of-year owambe
-        </p>
+            {/* A still of the Present screen, so people see what they're making. */}
+            <div className="anim-rise relative [animation-delay:120ms]" aria-hidden>
+              <div className="stage adire relative rotate-[1.25deg] rounded-[28px] border border-line bg-paper p-6 text-ink shadow-[var(--shadow-lg)] sm:p-8 sm:pb-24">
+                <div className="flex items-center justify-between">
+                  <LiveDot />
+                  <span className="text-sm font-semibold text-ink-faint">54 votes</span>
+                </div>
+                <p className="display mt-4 text-3xl font-semibold leading-tight sm:text-4xl">Whose jollof wins?</p>
+                <div className="mt-6">
+                  <ResultBars results={SAMPLE} />
+                </div>
+              </div>
+              <div className="absolute -bottom-16 -left-5 hidden w-32 rotate-[-4deg] rounded-2xl border border-line bg-surface p-2.5 shadow-[var(--shadow-lg)] sm:block">
+                <div className="overflow-hidden rounded-lg bg-white p-1.5">
+                  <QrCode value="dìbò: scan the QR code on the big screen to vote" />
+                </div>
+                <p className="mt-1.5 text-center text-xs font-bold text-ink-soft">Scan to vote</p>
+              </div>
+            </div>
+          </div>
+        </section>
 
-        <h1 className="mt-6 text-[clamp(3.5rem,15vw,9rem)] font-black uppercase leading-[0.85] tracking-tight drop-shadow-[0_6px_0_rgba(0,0,0,0.25)]">
-          Owambe
-          <span className="block text-[#FFD60A]">Polls</span>
-        </h1>
+        {/* How it works */}
+        <section id="how" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-20 sm:px-6">
+          <p className="text-sm font-bold uppercase tracking-[0.16em] text-clay">How it works</p>
+          <h2 className="display mt-3 max-w-2xl text-4xl font-semibold leading-tight sm:text-5xl">
+            Three steps, one big screen.
+          </h2>
+          <ol className="mt-12 grid gap-6 md:grid-cols-3">
+            {STEPS.map(({ icon: Icon, title, body }, i) => (
+              <li key={title} className="relative rounded-3xl border border-line bg-surface p-7 shadow-[var(--shadow-sm)]">
+                <span className="display absolute right-6 top-4 text-6xl font-semibold text-line" aria-hidden>
+                  {i + 1}
+                </span>
+                <span className="grid size-12 place-items-center rounded-2xl bg-indigo-soft text-indigo">
+                  <Icon className="size-6" aria-hidden />
+                </span>
+                <h3 className="mt-6 text-xl font-bold">{title}</h3>
+                <p className="mt-2 leading-7 text-ink-soft">{body}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
 
-        <p className="mt-8 max-w-xl text-xl font-semibold leading-snug sm:text-3xl">
-          Make a poll. Show the QR code. Watch the votes roll in.
-        </p>
+        {/* Promises */}
+        <section className="border-y border-line bg-surface">
+          <div className="mx-auto grid max-w-6xl gap-10 px-4 py-20 sm:px-6 lg:grid-cols-[0.8fr_1.2fr]">
+            <div>
+              <p className="text-sm font-bold uppercase tracking-[0.16em] text-clay">Fair by design</p>
+              <h2 className="display mt-3 text-4xl font-semibold leading-tight sm:text-5xl">
+                The database keeps the rules.
+              </h2>
+              <p className="mt-4 max-w-md leading-7 text-ink-soft">
+                No uncle can vote twice and no cousin can sneak in a late vote. The rules live in Postgres,
+                not in the page, so they hold even when someone gets clever.
+              </p>
+            </div>
+            <ul className="grid gap-4 sm:grid-cols-2">
+              {PROMISES.map(({ icon: Icon, title, body }) => (
+                <li key={title} className="rounded-3xl border border-line bg-paper p-6">
+                  <Icon className="size-6 text-gold" aria-hidden />
+                  <h3 className="mt-4 text-lg font-bold">{title}</h3>
+                  <p className="mt-1.5 leading-7 text-ink-soft">{body}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
 
-        <Link
-          href="/dashboard"
-          className="mt-10 inline-flex h-16 w-full max-w-xs items-center justify-center rounded-full bg-[#FFD60A] px-10 text-xl font-black uppercase tracking-wide text-[#3C096C] shadow-[0_8px_0_#3C096C] transition-transform hover:-translate-y-0.5 active:translate-y-1 active:shadow-[0_3px_0_#3C096C] sm:h-20 sm:max-w-sm sm:text-2xl"
-        >
-          Start a poll
-        </Link>
-      </div>
-    </main>
+        {/* Closing call */}
+        <section className="mx-auto max-w-6xl px-4 py-20 text-center sm:px-6">
+          <MonitorPlay className="mx-auto size-10 text-indigo" aria-hidden />
+          <h2 className="display mx-auto mt-5 max-w-2xl text-4xl font-semibold leading-tight sm:text-5xl">
+            Your next argument deserves a scoreboard.
+          </h2>
+          <Link
+            href="/dashboard"
+            className="mt-8 inline-flex h-13 items-center gap-2 rounded-2xl bg-indigo px-7 text-base font-bold text-on-indigo shadow-[var(--shadow-md)] transition-colors hover:bg-indigo-hover"
+          >
+            Start a poll
+            <ArrowRight className="size-4" aria-hidden />
+          </Link>
+        </section>
+      </main>
+      <SiteFooter />
+    </>
   );
 }

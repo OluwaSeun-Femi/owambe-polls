@@ -1,43 +1,46 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { BarChart3, LogOut, Radio, Vote } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
+import { Wordmark } from "@/components/wordmark";
+import { ThemeToggle } from "@/components/theme-toggle";
+import type { Result } from "@/components/ResultBars";
 import { logOut } from "../actions";
-import { CopyButton } from "./copy-button";
 import { NewPollForm } from "./new-poll-form";
-import { ToggleButton } from "./toggle-button";
+import { PollList, type DashboardPoll } from "./poll-list";
+
+export const metadata: Metadata = { title: "Your polls" };
 
 export default function DashboardPage() {
   return (
-    <main className="flex-1 bg-[#F7F1FF] font-sans text-[#240046]">
-      <header className="bg-gradient-to-r from-[#7B2CBF] via-[#C9184A] to-[#FF6D00] px-4 py-5 text-white sm:px-8">
-        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3">
-          <Link
-            href="/"
-            className="text-2xl font-black uppercase tracking-tight drop-shadow-[0_3px_0_rgba(0,0,0,0.25)] sm:text-3xl"
-          >
-            Owambe <span className="text-[#FFD60A]">Polls</span>
+    <>
+      <header className="sticky top-0 z-30 border-b border-line/70 bg-paper/85 backdrop-blur-md backdrop-saturate-150">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+          <Link href="/" className="shrink-0 rounded-lg" aria-label="Dìbò home">
+            <Wordmark />
           </Link>
-          <Suspense fallback={<span className="text-sm font-semibold opacity-80">Loading…</span>}>
-            <WhoAmI />
-          </Suspense>
+          <div className="flex items-center gap-1">
+            <Suspense fallback={<span className="h-4 w-32 animate-pulse rounded bg-sunken" />}>
+              <WhoAmI />
+            </Suspense>
+            <span className="mx-1 h-6 w-px bg-line" aria-hidden />
+            <ThemeToggle />
+          </div>
         </div>
       </header>
 
-      <div className="mx-auto max-w-4xl space-y-10 px-4 py-8 sm:px-8">
-        <NewPollForm />
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
+        <p className="text-sm font-bold uppercase tracking-[0.16em] text-clay">Host dashboard</p>
+        <h1 className="display mt-2 text-4xl font-semibold leading-tight sm:text-5xl">Your polls</h1>
 
-        <section>
-          <h2 className="text-2xl font-black uppercase tracking-tight text-[#3C096C]">
-            My polls
-          </h2>
-          <Suspense fallback={<p className="mt-4 font-semibold opacity-70">Loading your polls…</p>}>
-            <MyPolls />
-          </Suspense>
-        </section>
-      </div>
-    </main>
+        <Suspense fallback={<DashboardSkeleton />}>
+          <Polls />
+        </Suspense>
+      </main>
+    </>
   );
 }
 
@@ -49,12 +52,16 @@ async function WhoAmI() {
   if (!user) redirect("/login");
 
   return (
-    <div className="flex items-center gap-3">
-      <span className="text-sm font-semibold sm:text-base">
-        Logged in as <span className="font-black">{user.email}</span>
+    <div className="flex items-center gap-1">
+      <span className="hidden max-w-[16rem] truncate px-2 text-sm text-ink-soft sm:inline">
+        Logged in as <span className="font-bold text-ink">{user.email}</span>
       </span>
       <form action={logOut}>
-        <button className="h-10 rounded-full bg-white/20 px-4 text-sm font-black uppercase tracking-wide hover:bg-white/30">
+        <button
+          className="inline-flex h-10 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-ink-soft transition-colors hover:bg-sunken hover:text-ink"
+          title={user.email ? `Logged in as ${user.email}` : undefined}
+        >
+          <LogOut className="size-4" aria-hidden />
           Log out
         </button>
       </form>
@@ -62,7 +69,7 @@ async function WhoAmI() {
   );
 }
 
-async function MyPolls() {
+async function Polls() {
   const supabase = await createClient();
   const {
     data: { user },
@@ -70,7 +77,7 @@ async function MyPolls() {
   if (!user) redirect("/login");
 
   // Polls are readable by everyone, so here we filter to MY polls on purpose.
-  const { data: polls, error } = await supabase
+  const { data: rows, error } = await supabase
     .from("polls")
     .select("id, code, question, is_open, created_at")
     .eq("owner_id", user.id)
@@ -78,70 +85,91 @@ async function MyPolls() {
 
   if (error) {
     return (
-      <p className="mt-4 rounded-xl bg-[#FFE3EC] px-4 py-3 font-bold text-[#C9184A]">
+      <p className="mt-8 rounded-2xl bg-alarm-soft px-5 py-4 font-semibold text-alarm">
         Couldn&apos;t load your polls: {error.message}
       </p>
     );
   }
 
-  if (!polls.length) {
-    return (
-      <p className="mt-4 rounded-2xl border-2 border-dashed border-[#C8B3EA] px-4 py-8 text-center font-semibold opacity-80">
-        No polls yet. Make your first one above.
-      </p>
-    );
-  }
+  // Every option's count for those polls, in one query.
+  const ids = rows.map((p) => p.id);
+  const { data: resultRows } = ids.length
+    ? await supabase
+        .from("poll_results")
+        .select("poll_id, option_id, label, position, votes")
+        .in("poll_id", ids)
+        .order("position")
+    : { data: [] as (Result & { poll_id: number })[] };
+
+  const polls: DashboardPoll[] = rows.map((p) => ({
+    ...p,
+    results: (resultRows ?? []).filter((r) => r.poll_id === p.id),
+  }));
+
+  const totalVotes = (resultRows ?? []).reduce((sum, r) => sum + r.votes, 0);
+  const openNow = polls.filter((p) => p.is_open).length;
 
   // Build full share links from the request's host, so they work on Vercel too.
   const h = await headers();
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
-  const proto =
-    h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
+  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
   const origin = `${proto}://${host}`;
 
   return (
-    <ul className="mt-4 space-y-4">
-      {polls.map((poll) => {
-        const shareLink = `${origin}/p/${poll.code}`;
-        return (
-          <li
-            key={poll.id}
-            className="rounded-3xl bg-white p-5 shadow-[0_6px_0_rgba(60,9,108,0.10)] sm:p-6"
-          >
-            <div className="flex items-start justify-between gap-3">
-              <h3 className="text-xl font-black leading-tight sm:text-2xl">
-                {poll.question}
-              </h3>
-              <span
-                className={`shrink-0 rounded-full px-3 py-1 text-xs font-black uppercase tracking-wide ${
-                  poll.is_open
-                    ? "bg-[#D8F9EE] text-[#05795A]"
-                    : "bg-[#ECE6F3] text-[#5A4A6E]"
-                }`}
-              >
-                {poll.is_open ? "Open" : "Closed"}
-              </span>
-            </div>
+    <>
+      <dl className="mt-8 grid grid-cols-3 gap-3 sm:gap-4">
+        <Stat icon={BarChart3} label="Polls" value={polls.length} />
+        <Stat icon={Vote} label="Votes cast" value={totalVotes} />
+        <Stat icon={Radio} label="Open now" value={openNow} highlight={openNow > 0} />
+      </dl>
 
-            <div className="mt-4 flex flex-wrap items-center gap-2">
-              <a
-                href={`/p/${poll.code}`}
-                className="min-w-0 flex-1 truncate rounded-xl bg-[#F7F1FF] px-3 py-2.5 font-mono text-sm font-semibold text-[#7B2CBF] underline-offset-2 hover:underline"
-              >
-                {shareLink}
-              </a>
-              <CopyButton text={shareLink} />
-              <Link
-                href={`/p/${poll.code}/present`}
-                className="inline-flex h-10 shrink-0 items-center rounded-full bg-[#FFD60A] px-5 text-sm font-black uppercase tracking-wide text-[#3C096C] shadow-[0_3px_0_#3C096C] active:translate-y-0.5 active:shadow-[0_1px_0_#3C096C]"
-              >
-                Present
-              </Link>
-              <ToggleButton pollId={poll.id} isOpen={poll.is_open} />
-            </div>
-          </li>
-        );
-      })}
-    </ul>
+      <div className="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,26rem)_1fr]">
+        <div className="lg:sticky lg:top-24">
+          <NewPollForm />
+        </div>
+        <PollList polls={polls} origin={origin} />
+      </div>
+    </>
+  );
+}
+
+function Stat({
+  icon: Icon,
+  label,
+  value,
+  highlight = false,
+}: {
+  icon: React.ComponentType<{ className?: string }>;
+  label: string;
+  value: number;
+  highlight?: boolean;
+}) {
+  return (
+    <div className="rounded-2xl border border-line bg-surface px-4 py-4 sm:px-5">
+      <dt className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-ink-faint">
+        <Icon className={`size-4 ${highlight ? "text-leaf" : "text-gold"}`} />
+        <span className="truncate">{label}</span>
+      </dt>
+      <dd className="display mt-2 text-3xl font-semibold tabular-nums sm:text-4xl">{value}</dd>
+    </div>
+  );
+}
+
+function DashboardSkeleton() {
+  return (
+    <div className="mt-8 animate-pulse">
+      <div className="grid grid-cols-3 gap-4">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="h-24 rounded-2xl bg-sunken" />
+        ))}
+      </div>
+      <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,26rem)_1fr]">
+        <div className="h-96 rounded-3xl bg-sunken" />
+        <div className="space-y-4">
+          <div className="h-52 rounded-3xl bg-sunken" />
+          <div className="h-52 rounded-3xl bg-sunken" />
+        </div>
+      </div>
+    </div>
   );
 }

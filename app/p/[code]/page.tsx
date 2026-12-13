@@ -1,31 +1,29 @@
-import Link from "next/link";
+import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
+import { SiteHeader } from "@/components/site-header";
 import type { Result } from "@/components/ResultBars";
 import { PollClient } from "./poll-client";
+
+export const metadata: Metadata = { title: "Vote" };
 
 // Public page: guests vote here without logging in.
 export default function VotePage({ params }: PageProps<"/p/[code]">) {
   return (
-    <main className="flex-1 bg-gradient-to-br from-[#7B2CBF] via-[#C9184A] to-[#FF6D00] px-4 py-8 font-sans text-white sm:py-12">
-      <div className="mx-auto max-w-xl">
-        <Link
-          href="/"
-          className="text-lg font-black uppercase tracking-tight drop-shadow-[0_2px_0_rgba(0,0,0,0.25)]"
-        >
-          Owambe <span className="text-[#FFD60A]">Polls</span>
-        </Link>
-        {/* Request-time data goes behind Suspense (Cache Components). */}
-        <Suspense
-          fallback={<p className="mt-10 text-2xl font-black opacity-80">Loading the poll…</p>}
-        >
-          <Poll params={params} />
-        </Suspense>
-      </div>
-    </main>
+    <>
+      <SiteHeader minimal />
+      <main className="adire flex-1 px-4 pb-safe pt-8 sm:pt-12">
+        <div className="mx-auto max-w-xl">
+          {/* Request-time data goes behind Suspense (Cache Components). */}
+          <Suspense fallback={<VoteSkeleton />}>
+            <Poll params={params} />
+          </Suspense>
+        </div>
+      </main>
+    </>
   );
 }
 
@@ -71,17 +69,28 @@ async function Poll({ params }: { params: Promise<{ code: string }> }) {
   }
 
   return (
-    <>
-      <h1 className="mt-8 text-[clamp(2.25rem,9vw,3.75rem)] font-black leading-[0.95] tracking-tight drop-shadow-[0_4px_0_rgba(0,0,0,0.2)]">
-        {poll.question}
-      </h1>
-      <PollClient
-        pollId={poll.id}
-        options={poll.options.map(({ id, label }) => ({ id, label }))}
-        isOpen={poll.is_open}
-        initialResults={results}
-        initialMine={mine}
-      />
-    </>
+    <PollClient
+      code={code}
+      question={poll.question}
+      pollId={poll.id}
+      options={poll.options.map(({ id, label }: { id: number; label: string }) => ({ id, label }))}
+      isOpen={poll.is_open}
+      initialResults={results}
+      initialMine={mine}
+    />
+  );
+}
+
+function VoteSkeleton() {
+  return (
+    <div className="animate-pulse" aria-label="Loading the poll">
+      <div className="h-4 w-32 rounded bg-sunken" />
+      <div className="mt-5 h-12 w-4/5 rounded-lg bg-sunken" />
+      <div className="mt-10 space-y-3">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="h-[72px] rounded-2xl bg-sunken" />
+        ))}
+      </div>
+    </div>
   );
 }

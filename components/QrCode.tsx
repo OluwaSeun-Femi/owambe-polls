@@ -3,15 +3,18 @@
 import { QRCodeSVG } from "qrcode.react";
 
 // qrcode.react uses React hooks, so it runs as a client component.
-export function QrCode({ value, size = 320 }: { value: string; size?: number }) {
+export function QrCode({ value, id, className = "" }: { value: string; id?: string; className?: string }) {
   return (
     <QRCodeSVG
+      id={id}
       value={value}
-      size={size}
+      size={512}
       level="M"
-      marginSize={2}
+      marginSize={1}
+      fgColor="#14110e"
+      bgColor="#ffffff"
       title="Scan to vote"
-      className="h-auto w-full max-w-[min(70vw,360px)]"
+      className={`h-auto w-full ${className}`}
     />
   );
 }
